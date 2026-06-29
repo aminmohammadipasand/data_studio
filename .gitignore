@@ -1,0 +1,4 @@
+*.xlsx*
+*.ipynb
+__pycache__/
+.venv/
