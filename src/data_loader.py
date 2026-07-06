@@ -209,30 +209,31 @@ class DataLoader:
 
         self.raw_df = pd.concat([self.raw_df, new_row], ignore_index=True)
 
-dl = DataLoader("data/dataset.csv")
-df = dl.load_data()
-songs = dl.build_songs(df)
-print(songs[:10])
-s = Song(
-    "lfdkgher23498hg4r",
-    "yas",
-    "",
-    "baaq",
-    "80",
-    15 * 60000,
-    False,
-    0,
-    0.4,
-    1,
-    -10.3445,
-    1,
-    0.2,
-    0.3,
-    0.4,
-    .3,
-    .0034,
-    10,
-    3,
-    "hip-hop"
-)
-dl.song_append(s)
+if __name__ == "__main__":
+    dl = DataLoader("data/dataset.csv")
+    df = dl.load_data()
+    songs = dl.build_songs(df)
+    print(songs[:10])
+    s = Song(
+        "lfdkgher23498hg4r",
+        "yas",
+        "",
+        "baaq",
+        "80",
+        15 * 60000,
+        False,
+        0,
+        0.4,
+        1,
+        -10.3445,
+        1,
+        0.2,
+        0.3,
+        0.4,
+        .3,
+        .0034,
+        10,
+        3,
+        "hip-hop"
+    )
+    dl.song_append(s)
