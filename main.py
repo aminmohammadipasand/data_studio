@@ -153,19 +153,20 @@ def main():
         print(f"{DISABLE}5. Calculate Genre Insights & Correlation Matrix{RESET}")
         print(f"{DISABLE}6. Generate Advanced Visualizations (Plots){RESET}")
         print(f"{DISABLE}7. Save data frame to {filepath}{RESET}")
-        print("8. Exit")
+        print(f"{DISABLE}8. show a row{RESET}")
+        print("9. Exit")
         print("="*60)
 
-        choice = input("Enter your choice (1-8): ")
+        choice = input("Enter your choice (1-9): ")
 
         try:
+            if df is None and choice not in ('1', '9'):
+                raise ValueError("First, load the dataset.")
             if choice == '1':
                 df = loader.load_data()
                 print("\n--- Missing Values Report ---")
                 print(df.isnull().sum())
             elif choice == '2':
-                if df is None: 
-                    raise ValueError("First, load the dataset (Option 1).")
                 print("Methods: 1. Mean  2. Median  3. KNN")
                 m_choice = input("Select method: ")
                 if m_choice == '1': 
@@ -180,8 +181,6 @@ def main():
                 df = cleaner.impute(df)
                 print_imputed_changes(orig_df, df)
             elif choice == '3':
-                if df is None: 
-                    raise ValueError("First, load the dataset.")
                 col = input("options(popularity,danceability,energy,key,loudness,mode,speechiness,acousticness,instrumentalness,liveness,valence,tempo,time_signature)\nEnter column name: ")
                 print("Methods: 1. IQR  2. Z-Score")
                 o_choice = input("Select method: ")
@@ -195,8 +194,6 @@ def main():
                 df = handler.handle(df, col)
                 print_outlier_changes(df_before, df, col)
             elif choice == '4':
-                if df is None:
-                    raise ValueError("First, load the dataset (Option 1).")
                 print("\n" + "-"*10 + " Add a New Song (Interactive Input) " + "-"*10)
                 track_id = str(uuid4())
                 artists = input("Enter Artists (comma separated): ")
@@ -246,23 +243,20 @@ def main():
                 loader.append_song(new_song)
                 print("Song added successfully.")
             elif choice == '5':
-                if df is None: 
-                    raise ValueError("First, load the dataset.")
                 print("\n--- Correlation Matrix ---")
                 print(df.select_dtypes(include=['number']).corr())
             elif choice == '6':
-                if df is None: 
-                    raise ValueError("First, load the dataset.")
                 visualizer = DataVisualizer(df)
                 visualizer.plot_scatter()
                 visualizer.plot_correlation()
             elif choice == '7':
-                if df is None:
-                    raise ValueError("First, load the dataset.")
                 loader.raw_df = df
                 loader.save()
                 print("dataframe saved seccussfuly.")
             elif choice == '8':
+                row = int(input("enter the row index:"))
+                print(df.iloc[row])
+            elif choice == '9':
                 print("Exiting Spotify Data Studio. Goodbye!")
                 break
             else:
@@ -273,6 +267,8 @@ def main():
             print(f"Validation Error: {e}")
         except KeyError as k:
             print(f"The column {k} not exist.")
+        except IndexError:
+            print(f"the index {row} out of range.")
         except Exception as e:
             print(f"An unexpected error occurred: {e}")
 

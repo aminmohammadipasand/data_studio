@@ -169,7 +169,7 @@ class DataLoader:
         if not os.path.exists(self.filepath):
             raise FileNotFoundError(f"file '{self.filepath}' not found.")
 
-        self.raw_df = pd.read_csv(self.filepath)
+        self.raw_df = pd.read_csv(self.filepath, dtype={0: int})
         return self.raw_df
 
     def append_song(self, song: Song):
