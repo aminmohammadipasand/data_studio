@@ -21,9 +21,20 @@ class KNNImputerHandler(BaseImputer):
         self.imputer = KNNImputer(n_neighbors=n_neighbors)
 
     def impute(self, df: pd.DataFrame):
-        numeric_df = df.select_dtypes(include=[np.number])
-        imputed_data = self.imputer.fit_transform(numeric_df)
-        return pd.DataFrame(imputed_data, columns=numeric_df.columns)
+        numeric_cols = df.select_dtypes(include=[np.number]).columns
+        non_numeric_cols = df.select_dtypes(exclude=[np.number]).columns
+
+        imputed_data = self.imputer.fit_transform(df[numeric_cols])
+
+        imputed_numeric_df = pd.DataFrame(
+            imputed_data, 
+            columns=numeric_cols, 
+            index=df.index
+        )
+
+        final_df = pd.concat([imputed_numeric_df, df[non_numeric_cols]], axis=1)
+
+        return final_df[df.columns]
 
 class BaseOutlierHandler(ABC):
     @abstractmethod
@@ -31,23 +42,33 @@ class BaseOutlierHandler(ABC):
         pass
 
 class IQROutlierHandler(BaseOutlierHandler):
-    def handle(self, df: pd.DataFrame, column: str):
-        Q1 = df[column].quantile(0.25)
-        Q3 = df[column].quantile(0.75)
-        IQR = Q3 - Q1
-        lower_bound = Q1 - 1.5 * IQR # مرز پایین
-        upper_bound = Q3 + 1.5 * IQR # مرز بالا
+    def handle(self, df: pd.DataFrame, column: str) -> pd.DataFrame:
+        df_cleaned = df.copy()
         
-        return df[(df[column] >= lower_bound) & (df[column] <= upper_bound)]
+        Q1 = df_cleaned[column].quantile(0.25)
+        Q3 = df_cleaned[column].quantile(0.75)
+        IQR = Q3 - Q1
+        
+        lower_bound = Q1 - 1.5 * IQR
+        upper_bound = Q3 + 1.5 * IQR
+        
+        df_cleaned[column] = df_cleaned[column].clip(lower=lower_bound, upper=upper_bound)
+        
+        return df_cleaned
 
 class ZScoreOutlierHandler(BaseOutlierHandler):
     def __init__(self, threshold=3):
         self.threshold = threshold
 
-    def handle(self, df: pd.DataFrame, column: str):
-        mean = df[column].mean()
-        std = df[column].std()
+    def handle(self, df: pd.DataFrame, column: str) -> pd.DataFrame:
+        df_cleaned = df.copy()
         
-        z_scores = (df[column] - mean) / std
+        mean = df_cleaned[column].mean()
+        std = df_cleaned[column].std()
         
-        return df[np.abs(z_scores) < self.threshold]
+        lower_bound = mean - (self.threshold * std)
+        upper_bound = mean + (self.threshold * std)
+        
+        df_cleaned[column] = df_cleaned[column].clip(lower=lower_bound, upper=upper_bound)
+        
+        return df_cleaned

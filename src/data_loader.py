@@ -199,7 +199,7 @@ class DataLoader:
         print(f"{len(songs)} song made. ({skipped} row skipped.)")
         return songs
 
-    def song_append(self, song: Song):
+    def append_song(self, song: Song):
         if not isinstance(song, Song):
             raise TypeError("the input must be of type Song")
 
@@ -236,4 +236,4 @@ if __name__ == "__main__":
         3,
         "hip-hop"
     )
-    dl.song_append(s)
+    dl.append_song(s)
