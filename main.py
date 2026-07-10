@@ -3,6 +3,7 @@ from src.data_cleaner import MeanImputer, MedianImputer, KNNImputerHandler, IQRO
 from src.data_visualizer import DataVisualizer
 import numpy as np
 import pandas as pd
+from uuid import uuid4
 
 
 def print_outlier_changes(original, updated, target_col, id_column="track_name"):
@@ -69,7 +70,7 @@ def print_imputed_changes(original, imputed, id_column="track_name"):
     RESET = "\033[0m"
     MAX_LEN = 30
     W = 3
-    MAX_ROWS = 3
+    MAX_ROWS = 40
 
 
     numeric_cols = original.select_dtypes(include="number").columns
@@ -137,19 +138,25 @@ def main():
     filepath = "data/dataset.csv"
     loader = DataLoader(filepath)
     df = None
+    ITALIC = "\033[3m"
+    DISABLE = "\033[2m"
+    RESET = "\033[0m"
 
     while True:
+        if df is not None:
+            DISABLE = RESET
         print("\n" + "="*20 + " Spotify Data Studio & Management System " + "="*20)
         print("1. Load Dataset & View Missing Values Report")
-        print("2. Clean Missing Values (Mean / Median / KNN)")
-        print("3. Handle Outliers (IQR / Z-Score)")
-        print("4. Add a New Song to the Dataset (Interactive)")
-        print("5. Calculate Genre Insights & Correlation Matrix")
-        print("6. Generate Advanced Visualizations (Plots)")
-        print("7. Exit")
+        print(f"{DISABLE}2. Clean Missing Values (Mean / Median / KNN){RESET}")
+        print(f"{DISABLE}3. Handle Outliers (IQR / Z-Score){RESET}")
+        print(f"{DISABLE}4. Add a New Song to the Dataset (Interactive){RESET}")
+        print(f"{DISABLE}5. Calculate Genre Insights & Correlation Matrix{RESET}")
+        print(f"{DISABLE}6. Generate Advanced Visualizations (Plots){RESET}")
+        print(f"{DISABLE}7. Save data frame to {filepath}{RESET}")
+        print("8. Exit")
         print("="*60)
 
-        choice = input("Enter your choice (1-7): ")
+        choice = input("Enter your choice (1-8): ")
 
         try:
             if choice == '1':
@@ -188,28 +195,46 @@ def main():
                 df = handler.handle(df, col)
                 print_outlier_changes(df_before, df, col)
             elif choice == '4':
+                if df is None:
+                    raise ValueError("First, load the dataset (Option 1).")
                 print("\n" + "-"*10 + " Add a New Song (Interactive Input) " + "-"*10)
-                track_id = input("Enter Track ID: ")
+                track_id = str(uuid4())
                 artists = input("Enter Artists (comma separated): ")
                 album_name = input("Enter Album Name: ")
                 track_name = input("Enter Track Name: ")
-                
-                popularity = int(input("Enter Popularity (0-100): "))
-                duration_ms = int(input("Enter Duration (ms): "))
-                explicit = input("Is it Explicit? (True/False): ").lower() == 'true'
-                
-                danceability = float(input("Enter Danceability (0.0 - 1.0): "))
-                energy = float(input("Enter Energy (0.0 - 1.0): "))
-                key = int(input("Enter Key: "))
-                loudness = float(input("Enter Loudness (dB): "))
-                mode = int(input("Enter Mode (0 or 1): "))
-                speechiness = float(input("Enter Speechiness: "))
-                acousticness = float(input("Enter Acousticness: "))
-                instrumentalness = float(input("Enter Instrumentalness: "))
-                liveness = float(input("Enter Liveness: "))
-                valence = float(input("Enter Valence: "))
-                tempo = float(input("Enter Tempo: "))
-                time_signature = int(input("Enter Time Signature: "))
+                explicit = input("Is it Explicit? (True/False): ").lower() not in ("false", "0", "no")
+                popularity = (input(f"{ITALIC}Enter Popularity (0-100): {RESET}"))
+                duration_ms = (input(f"{ITALIC}Enter Duration (ms): {RESET}"))                    
+                danceability = (input(f"{ITALIC}Enter Danceability (0.0 - 1.0): {RESET}"))
+                energy = (input(f"{ITALIC}Enter Energy (0.0 - 1.0): {RESET}"))
+                key = (input(f"{ITALIC}Enter Key: {RESET}"))
+                loudness = (input(f"{ITALIC}Enter Loudness (dB): {RESET}"))
+                mode = (input(f"{ITALIC}Enter Mode (0 or 1): {RESET}"))
+                speechiness = (input(f"{ITALIC}Enter Speechiness: {RESET}"))
+                acousticness = (input(f"{ITALIC}Enter Acousticness: {RESET}"))
+                instrumentalness = (input(f"{ITALIC}Enter Instrumentalness: {RESET}"))
+                liveness = (input(f"{ITALIC}Enter Liveness: {RESET}"))
+                valence = (input(f"{ITALIC}Enter Valence: {RESET}"))
+                tempo = (input(f"{ITALIC}Enter Tempo: {RESET}"))
+                time_signature = (input(f"{ITALIC}Enter Time Signature: {RESET}"))
+                try:
+                    popularity = int(popularity) if popularity else 0
+                    duration_ms = int(duration_ms) if duration_ms else 1         
+                    danceability = float(danceability) if danceability else 0
+                    energy = float(energy) if energy else 0
+                    key = int(key) if key else 0
+                    loudness = float(loudness) if loudness else 0
+                    mode = int(mode) if mode else 0
+                    speechiness = float(speechiness) if speechiness else 0
+                    acousticness = float(acousticness) if acousticness else 0
+                    instrumentalness = float(instrumentalness) if instrumentalness else 0
+                    liveness = float(liveness) if liveness else 0
+                    valence = float(valence) if valence else 0
+                    tempo = float(tempo) if tempo else 0
+                    time_signature = int(time_signature) if time_signature else 1
+                except ValueError:
+                    print("the value should be a number.")
+                    continue
                 track_genre = input("Enter Track Genre: ")
 
                 new_song = Song(
@@ -217,8 +242,7 @@ def main():
                     duration_ms, explicit, danceability, energy, key, 
                     loudness, mode, speechiness, acousticness, instrumentalness, 
                     liveness, valence, tempo, time_signature, track_genre
-                )
-
+                )                
                 loader.append_song(new_song)
                 print("Song added successfully.")
             elif choice == '5':
@@ -233,11 +257,16 @@ def main():
                 visualizer.plot_scatter()
                 visualizer.plot_correlation()
             elif choice == '7':
+                if df is None:
+                    raise ValueError("First, load the dataset.")
+                loader.raw_df = df
+                loader.save()
+                print("dataframe saved seccussfuly.")
+            elif choice == '8':
                 print("Exiting Spotify Data Studio. Goodbye!")
                 break
             else:
-                print("Invalid choice! Please enter a number between 1 and 7.")
-
+                print("Invalid choice! Please enter a number between 1 and 8.")
         except FileNotFoundError:
             print("Error: Dataset file not found in 'data/' directory.")
         except ValueError as e:

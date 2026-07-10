@@ -172,42 +172,19 @@ class DataLoader:
         self.raw_df = pd.read_csv(self.filepath)
         return self.raw_df
 
-    def build_songs(self, df):
-        songs = []
-        skipped = 0
-
-        for _, row in df.iterrows():
-            try:
-                song = Song(
-                    track_id=row["track_id"], artists=row["artists"],
-                    album_name=row["album_name"], track_name=row["track_name"],
-                    popularity=row["popularity"], duration_ms=row["duration_ms"],
-                    explicit=row["explicit"], danceability=row["danceability"],
-                    energy=row["energy"], key=row["key"], loudness=row["loudness"],
-                    mode=row["mode"], speechiness=row["speechiness"],
-                    acousticness=row["acousticness"],
-                    instrumentalness=row["instrumentalness"],
-                    liveness=row["liveness"], valence=row["valence"],
-                    tempo=row["tempo"], time_signature=row["time_signature"],
-                    track_genre=row["track_genre"],
-                )
-                songs.append(song)
-            except (ValueError, TypeError):
-                skipped += 1
-                continue
-
-        print(f"{len(songs)} song made. ({skipped} row skipped.)")
-        return songs
-
     def append_song(self, song: Song):
         if not isinstance(song, Song):
             raise TypeError("the input must be of type Song")
-
+        
         new_row = pd.DataFrame([song.to_dict()])
-
+        new_row.index = [len(self.raw_df)]
         new_row.to_csv(self.filepath, mode="a", header=False, index=True)
 
-        self.raw_df = pd.concat([self.raw_df, new_row], ignore_index=True)
+        self.raw_df = pd.concat([self.raw_df, new_row])
+    
+    def save(self):
+        self.raw_df.to_csv(self.filepath, mode="w", header=True, index=False)
+
 
 if __name__ == "__main__":
     dl = DataLoader("data/dataset.csv")
