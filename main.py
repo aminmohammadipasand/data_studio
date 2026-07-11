@@ -4,6 +4,7 @@ from src.data_visualizer import DataVisualizer
 import numpy as np
 import pandas as pd
 from uuid import uuid4
+from time import sleep
 
 
 def print_outlier_changes(original, updated, target_col, id_column="track_name"):
@@ -11,7 +12,7 @@ def print_outlier_changes(original, updated, target_col, id_column="track_name")
     RESET = "\033[0m"
     MAX_LEN = 30
     W = 3
-    MAX_ROWS = 40
+    MAX_ROWS = 15
 
     is_changed = ~np.isclose(original[target_col], updated[target_col], equal_nan=True)
 
@@ -70,7 +71,7 @@ def print_imputed_changes(original, imputed, id_column="track_name"):
     RESET = "\033[0m"
     MAX_LEN = 30
     W = 3
-    MAX_ROWS = 40
+    MAX_ROWS = 15
 
 
     numeric_cols = original.select_dtypes(include="number").columns
@@ -141,6 +142,7 @@ def main():
     ITALIC = "\033[3m"
     DISABLE = "\033[2m"
     RESET = "\033[0m"
+    WAITING = 1
 
     while True:
         if df is not None:
@@ -166,6 +168,7 @@ def main():
                 df = loader.load_data()
                 print("\n--- Missing Values Report ---")
                 print(df.isnull().sum())
+                sleep(WAITING)
             elif choice == '2':
                 print("Methods: 1. Mean  2. Median  3. KNN")
                 m_choice = input("Select method: ")
@@ -180,6 +183,7 @@ def main():
                 orig_df = df.copy()
                 df = cleaner.impute(df)
                 print_imputed_changes(orig_df, df)
+                sleep(WAITING)
             elif choice == '3':
                 col = input("options(popularity,danceability,energy,key,loudness,mode,speechiness,acousticness,instrumentalness,liveness,valence,tempo,time_signature)\nEnter column name: ")
                 print("Methods: 1. IQR  2. Z-Score")
@@ -193,6 +197,9 @@ def main():
                 df_before = df.copy()
                 df = handler.handle(df, col)
                 print_outlier_changes(df_before, df, col)
+                sleep(WAITING)
+                visualizer = DataVisualizer(df)
+                visualizer.outlier_boxplot(df_before, col)
             elif choice == '4':
                 print("\n" + "-"*10 + " Add a New Song (Interactive Input) " + "-"*10)
                 track_id = str(uuid4())

@@ -13,7 +13,6 @@ class Song:
         self.track_name = str(track_name)
         self.track_genre = str(track_genre)
         self.loudness = float(loudness)
-        # fields need validation
         self.popularity = popularity
         self.duration_ms = duration_ms
         self.explicit = explicit
